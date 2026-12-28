@@ -1,0 +1,31 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:transparent}
+svg{display:block}
+</style></head><body>
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f3b66"/>
+      <stop offset="1" stop-color="#0a1f3a"/>
+    </linearGradient>
+    <linearGradient id="front" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dbe7f5"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="52" fill="url(#bg)"/>
+  <!-- hoja trasera -->
+  <rect x="62" y="40" width="112" height="140" rx="14" fill="#2f6db3" opacity=".9"/>
+  <rect x="78" y="62" width="60" height="9" rx="4.5" fill="#9cc4ee"/>
+  <rect x="78" y="82" width="80" height="9" rx="4.5" fill="#9cc4ee"/>
+  <!-- hoja delantera -->
+  <rect x="88" y="78" width="112" height="140" rx="14" fill="url(#front)"/>
+  <!-- almohadilla -->
+  <text x="144" y="178" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="92" fill="#f0821e">#</text>
+  <!-- puntos de paquete -->
+  <circle cx="108" cy="102" r="6" fill="#0f3b66"/>
+  <circle cx="128" cy="102" r="6" fill="#0f3b66" opacity=".65"/>
+  <circle cx="148" cy="102" r="6" fill="#0f3b66" opacity=".35"/>
+</svg>
+</body></html>

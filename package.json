@@ -1,0 +1,149 @@
+{
+  "name": "java-copy-fqn",
+  "displayName": "Java Copy FQN",
+  "description": "Copia el nombre completo (paquete.Clase#miembro) de la clase, método o atributo bajo el cursor, o como {@link} de Javadoc. Como \"Copy Qualified Name\" de Eclipse.",
+  "version": "0.2.0",
+  "publisher": "jose",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "java",
+    "javadoc",
+    "link",
+    "qualified name",
+    "copy",
+    "eclipse",
+    "fqn"
+  ],
+  "main": "./src/extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "javaCopyFqn.copy",
+        "title": "Copy FQN",
+        "category": "Java"
+      },
+      {
+        "command": "javaCopyFqn.copyLink",
+        "title": "Copy FQN as Javadoc {@link}",
+        "category": "Java"
+      },
+      {
+        "command": "javaCopyFqn.copyFile",
+        "title": "Copy FQN",
+        "category": "Java"
+      },
+      {
+        "command": "javaCopyFqn.copyFileLink",
+        "title": "Copy FQN as Javadoc {@link}",
+        "category": "Java"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "javaCopyFqn.copy",
+          "when": "editorLangId == java",
+          "group": "9_cutcopypaste@90"
+        },
+        {
+          "command": "javaCopyFqn.copyLink",
+          "when": "editorLangId == java",
+          "group": "9_cutcopypaste@91"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "javaCopyFqn.copyFile",
+          "when": "resourceExtname == .java",
+          "group": "6_copypath@90"
+        },
+        {
+          "command": "javaCopyFqn.copyFileLink",
+          "when": "resourceExtname == .java",
+          "group": "6_copypath@91"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "javaCopyFqn.copy",
+          "when": "editorLangId == java"
+        },
+        {
+          "command": "javaCopyFqn.copyLink",
+          "when": "editorLangId == java"
+        },
+        {
+          "command": "javaCopyFqn.copyFile",
+          "when": "false"
+        },
+        {
+          "command": "javaCopyFqn.copyFileLink",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Java Copy FQN",
+      "properties": {
+        "javaCopyFqn.includeMethodParameters": {
+          "type": "boolean",
+          "default": true,
+          "description": "Añade los tipos de los parámetros a métodos y constructores: Clase#metodo(String, int). Necesario para distinguir sobrecargas en {@link}."
+        },
+        "javaCopyFqn.javadocTag": {
+          "type": "string",
+          "enum": [
+            "link",
+            "linkplain"
+          ],
+          "default": "link",
+          "description": "Tag de Javadoc usado por \"Copy FQN as Javadoc {@link}\"."
+        }
+      }
+    },
+    "keybindings": [
+      {
+        "command": "javaCopyFqn.copy",
+        "key": "ctrl+alt+c",
+        "mac": "cmd+alt+c",
+        "when": "editorTextFocus && editorLangId == java"
+      },
+      {
+        "command": "javaCopyFqn.copyLink",
+        "key": "ctrl+alt+shift+c",
+        "mac": "cmd+alt+shift+c",
+        "when": "editorTextFocus && editorLangId == java"
+      }
+    ]
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.js\"",
+    "lint": "eslint .",
+    "typecheck": "tsc -p jsconfig.json",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
+    "vscode:prepublish": "npm run check",
+    "package": "vsce package --allow-missing-repository --skip-license --no-rewrite-relative-links"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "@types/vscode": "^1.80.0",
+    "@vscode/vsce": "^4.1.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "^7.0.2"
+  },
+  "icon": "images/icon.png"
+}

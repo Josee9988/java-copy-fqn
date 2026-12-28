@@ -1,0 +1,22 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#0b1220}
+body{width:1000px;height:330px;padding:28px;font-family:"Noto Sans","DejaVu Sans",sans-serif}
+.term{width:944px;height:274px;background:#0d1117;border-radius:12px;border:1px solid #30363d;box-shadow:0 20px 50px rgba(0,0,0,.55);overflow:hidden}
+.bar{height:34px;background:#161b22;display:flex;align-items:center;padding:0 14px;gap:8px;color:#8b949e;font-size:13px}
+.dot{width:12px;height:12px;border-radius:50%}
+pre{margin:0;padding:18px 22px;font-family:"DejaVu Sans Mono",monospace;font-size:15px;line-height:26px;color:#c9d1d9}
+.p{color:#7ee787}.c{color:#79c0ff}.d{color:#8b949e}.ok{color:#7ee787}
+</style></head><body>
+<div class="term">
+  <div class="bar"><div class="dot" style="background:#ff5f56"></div><div class="dot" style="background:#ffbd2e"></div><div class="dot" style="background:#27c93f"></div><span style="margin-left:14px">terminal</span></div>
+<pre><span class="d"># 1. generar el .vsix</span>
+<span class="p">$</span> <span class="c">npm install &amp;&amp; npm run package</span>
+
+<span class="d"># 2. instalarlo en VS Code</span>
+<span class="p">$</span> <span class="c">code --install-extension java-copy-fqn-0.2.0.vsix</span>
+Installing extensions...
+<span class="ok">Extension 'java-copy-fqn-0.2.0.vsix' was successfully installed.</span></pre>
+</div>
+</body></html>

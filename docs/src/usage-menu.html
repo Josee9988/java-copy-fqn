@@ -1,0 +1,56 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#0b1220}
+body{width:1000px;height:560px;padding:28px;font-family:"Noto Sans","DejaVu Sans",sans-serif}
+.win{position:relative;width:944px;height:504px;background:#1e1e1e;border-radius:12px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.55);border:1px solid #333}
+.title{height:34px;background:#323233;display:flex;align-items:center;padding:0 14px;gap:8px;color:#aaa;font-size:13px}
+.dot{width:12px;height:12px;border-radius:50%}
+.tab{background:#1e1e1e;color:#ddd;font-size:13px;height:34px;display:flex;align-items:center;padding:0 16px;border-top:2px solid #0e8bd8}
+.tabs{height:34px;background:#252526;display:flex}
+.code{font-family:"DejaVu Sans Mono",monospace;font-size:15px;line-height:26px;padding:10px 0;color:#d4d4d4}
+.l{display:block;white-space:pre;height:26px}
+.n{display:inline-block;width:56px;text-align:right;padding-right:22px;color:#6e7681}
+.k{color:#569cd6}.t{color:#4ec9b0}.s{color:#ce9178}.f{color:#dcdcaa}.v{color:#9cdcfe}.c{color:#6a9955}
+.hl{background:#2a2d2e}
+.cursor{display:inline-block;border-left:2px solid #fff;height:20px;vertical-align:middle;margin:0 -1px}
+.menu{position:absolute;left:520px;top:292px;width:330px;background:#252526;border:1px solid #454545;border-radius:7px;box-shadow:0 8px 24px rgba(0,0,0,.6);padding:5px;font-size:13.5px;color:#ccc}
+.mi{padding:6px 14px;border-radius:4px;display:flex;justify-content:space-between}
+.mi small{color:#8a8a8a}
+.sep{height:1px;background:#454545;margin:4px 6px}
+.sel{background:#04395e;color:#fff}.sel small{color:#b9d6ee}
+.dim{color:#8f8f8f}
+.status{position:absolute;left:0;right:0;bottom:0;height:26px;background:#007acc;color:#fff;font-size:13px;display:flex;align-items:center;padding:0 14px;gap:8px}
+.step{position:absolute;width:30px;height:30px;border-radius:50%;background:#f0821e;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+</style></head><body>
+<div class="win">
+  <div class="title"><div class="dot" style="background:#ff5f56"></div><div class="dot" style="background:#ffbd2e"></div><div class="dot" style="background:#27c93f"></div><span style="margin-left:14px">MiClase.java — mi-proyecto — Visual Studio Code</span></div>
+  <div class="tabs"><div class="tab">☕&nbsp; MiClase.java</div></div>
+  <div class="code">
+    <div class="l"><span class="n">1</span><span class="k">package</span> com.ejemplo.jose;</div>
+    <div class="l"><span class="n">2</span></div>
+    <div class="l"><span class="n">3</span><span class="k">public class</span> <span class="t">MiClase</span> {</div>
+    <div class="l"><span class="n">4</span></div>
+    <div class="l"><span class="n">5</span>    <span class="k">private</span> <span class="t">String</span> <span class="v">miAtributo</span>;</div>
+    <div class="l"><span class="n">6</span></div>
+    <div class="l hl"><span class="n" style="color:#ccc">7</span>    <span class="k">public int</span> <span class="f">mi</span><span class="f">Me</span><span class="cursor"></span><span class="f">todo</span>(<span class="t">String</span> <span class="v">nombre</span>, <span class="k">int</span> <span class="v">veces</span>) {</div>
+    <div class="l"><span class="n">8</span>        <span class="k">return</span> nombre.length() * veces;</div>
+    <div class="l"><span class="n">9</span>    }</div>
+    <div class="l"><span class="n">10</span>}</div>
+  </div>
+
+  <div class="step" style="left:262px;top:204px">1</div>
+
+  <div class="menu">
+        <div class="mi dim"><span>Cut</span><small>Ctrl+X</small></div>
+    <div class="mi dim"><span>Copy</span><small>Ctrl+C</small></div>
+    <div class="mi sel"><span>Copy FQN</span><small>Ctrl+Alt+C</small></div>
+    <div class="mi"><span>Copy FQN as Javadoc {@link}</span><small>Ctrl+Alt+Shift+C</small></div>
+    <div class="mi dim"><span>Paste</span><small>Ctrl+V</small></div>
+  </div>
+  <div class="step" style="left:856px;top:330px">2</div>
+
+  <div class="status"><span>✓</span> Copiado: <b>com.ejemplo.jose.MiClase#miMetodo(String, int)</b> <span style="margin-left:auto;opacity:.85">Java</span></div>
+  <div class="step" style="left:20px;top:432px;width:auto;border-radius:15px;padding:0 14px;font-size:13px;background:#0e8bd8">3 · Ya está en tu portapapeles</div>
+</div>
+</body></html>

@@ -1,0 +1,635 @@
+[
+  {
+    "name": "com.ejemplo.jose",
+    "kind": 3,
+    "range": {
+      "start": {
+        "line": 0,
+        "character": 0
+      },
+      "end": {
+        "line": 0,
+        "character": 25
+      }
+    },
+    "selectionRange": {
+      "start": {
+        "line": 0,
+        "character": 0
+      },
+      "end": {
+        "line": 0,
+        "character": 25
+      }
+    },
+    "detail": ""
+  },
+  {
+    "name": "MiClase",
+    "kind": 4,
+    "range": {
+      "start": {
+        "line": 5,
+        "character": 0
+      },
+      "end": {
+        "line": 97,
+        "character": 1
+      }
+    },
+    "selectionRange": {
+      "start": {
+        "line": 8,
+        "character": 13
+      },
+      "end": {
+        "line": 8,
+        "character": 20
+      }
+    },
+    "detail": "",
+    "children": [
+      {
+        "name": "MAXIMO",
+        "kind": 13,
+        "range": {
+          "start": {
+            "line": 10,
+            "character": 4
+          },
+          "end": {
+            "line": 10,
+            "character": 40
+          }
+        },
+        "selectionRange": {
+          "start": {
+            "line": 10,
+            "character": 28
+          },
+          "end": {
+            "line": 10,
+            "character": 34
+          }
+        },
+        "detail": ""
+      },
+      {
+        "name": "miAtributo",
+        "kind": 7,
+        "range": {
+          "start": {
+            "line": 12,
+            "character": 4
+          },
+          "end": {
+            "line": 12,
+            "character": 30
+          }
+        },
+        "selectionRange": {
+          "start": {
+            "line": 12,
+            "character": 19
+          },
+          "end": {
+            "line": 12,
+            "character": 29
+          }
+        },
+        "detail": ""
+      },
+      {
+        "name": "contador",
+        "kind": 7,
+        "range": {
+          "start": {
+            "line": 13,
+            "character": 4
+          },
+          "end": {
+            "line": 13,
+            "character": 25
+          }
+        },
+        "selectionRange": {
+          "start": {
+            "line": 13,
+            "character": 16
+          },
+          "end": {
+            "line": 13,
+            "character": 24
+          }
+        },
+        "detail": ""
+      },
+      {
+        "name": "MiClase()",
+        "kind": 8,
+        "range": {
+          "start": {
+            "line": 15,
+            "character": 4
+          },
+          "end": {
+            "line": 17,
+            "character": 5
+          }
+        },
+        "selectionRange": {
+          "start": {
+            "line": 15,
+            "character": 11
+          },
+          "end": {
+            "line": 15,
+            "character": 18
+          }
+        },
+        "detail": ""
+      },
+      {
+        "name": "MiClase(String)",
+        "kind": 8,
+        "range": {
+          "start": {
+            "line": 19,
+            "character": 4
+          },
+          "end": {
+            "line": 21,
+            "character": 5
+          }
+        },
+        "selectionRange": {
+          "start": {
+            "line": 19,
+            "character": 11
+          },
+          "end": {
+            "line": 19,
+            "character": 18
+          }
+        },
+        "detail": ""
+      },
+      {
+        "name": "MiClase(String, int)",
+        "kind": 8,
+        "range": {
+          "start": {
+            "line": 23,
+            "character": 4
+          },
+          "end": {
+            "line": 26,
+            "character": 5
+          }
+        },
+        "selectionRange": {
+          "start": {
+            "line": 23,
+            "character": 11
+          },
+          "end": {
+            "line": 23,
+            "character": 18
+          }
+        },
+        "detail": ""
+      },
+      {
+        "name": "miMetodo(String, int)",
+        "kind": 5,
+        "range": {
+          "start": {
+            "line": 28,
+            "character": 4
+          },
+          "end": {
+            "line": 30,
+            "character": 5
+          }
+        },
+        "selectionRange": {
+          "start": {
+            "line": 28,
+            "character": 15
+          },
+          "end": {
+            "line": 28,
+            "character": 23
+          }
+        },
+        "detail": " : int"
+      },
+      {
+        "name": "miMetodo(String)",
+        "kind": 5,
+        "range": {
+          "start": {
+            "line": 32,
+            "character": 4
+          },
+          "end": {
+            "line": 35,
+            "character": 5
+          }
+        },
+        "selectionRange": {
+          "start": {
+            "line": 33,
+            "character": 15
+          },
+          "end": {
+            "line": 33,
+            "character": 23
+          }
+        },
+        "detail": " : int"
+      },
+      {
+        "name": "sinParametros()",
+        "kind": 5,
+        "range": {
+          "start": {
+            "line": 37,
+            "character": 4
+          },
+          "end": {
+            "line": 39,
+            "character": 5
+          }
+        },
+        "selectionRange": {
+          "start": {
+            "line": 37,
+            "character": 16
+          },
+          "end": {
+            "line": 37,
+            "character": 29
+          }
+        },
+        "detail": " : void"
+      },
+      {
+        "name": "procesar(List<T>, Map<String, List<T>>) <T>",
+        "kind": 5,
+        "range": {
+          "start": {
+            "line": 41,
+            "character": 4
+          },
+          "end": {
+            "line": 44,
+            "character": 5
+          }
+        },
+        "selectionRange": {
+          "start": {
+            "line": 42,
+            "character": 17
+          },
+          "end": {
+            "line": 42,
+            "character": 25
+          }
+        },
+        "detail": " : T"
+      },
+      {
+        "name": "unir(String, String...)",
+        "kind": 5,
+        "range": {
+          "start": {
+            "line": 46,
+            "character": 4
+          },
+          "end": {
+            "line": 49,
+            "character": 5
+          }
+        },
+        "selectionRange": {
+          "start": {
+            "line": 47,
+            "character": 18
+          },
+          "end": {
+            "line": 47,
+            "character": 22
+          }
+        },
+        "detail": " : String"
+      },
+      {
+        "name": "duplicar(int[])",
+        "kind": 5,
+        "range": {
+          "start": {
+            "line": 51,
+            "character": 4
+          },
+          "end": {
+            "line": 57,
+            "character": 5
+          }
+        },
+        "selectionRange": {
+          "start": {
+            "line": 51,
+            "character": 17
+          },
+          "end": {
+            "line": 51,
+            "character": 25
+          }
+        },
+        "detail": " : int[]"
+      },
+      {
+        "name": "getMiAtributo()",
+        "kind": 5,
+        "range": {
+          "start": {
+            "line": 59,
+            "character": 4
+          },
+          "end": {
+            "line": 61,
+            "character": 5
+          }
+        },
+        "selectionRange": {
+          "start": {
+            "line": 59,
+            "character": 18
+          },
+          "end": {
+            "line": 59,
+            "character": 31
+          }
+        },
+        "detail": " : String"
+      },
+      {
+        "name": "Caja<T extends Number>",
+        "kind": 4,
+        "range": {
+          "start": {
+            "line": 63,
+            "character": 4
+          },
+          "end": {
+            "line": 75,
+            "character": 5
+          }
+        },
+        "selectionRange": {
+          "start": {
+            "line": 64,
+            "character": 24
+          },
+          "end": {
+            "line": 64,
+            "character": 28
+          }
+        },
+        "detail": "",
+        "children": [
+          {
+            "name": "valor",
+            "kind": 7,
+            "range": {
+              "start": {
+                "line": 66,
+                "character": 8
+              },
+              "end": {
+                "line": 66,
+                "character": 24
+              }
+            },
+            "selectionRange": {
+              "start": {
+                "line": 66,
+                "character": 18
+              },
+              "end": {
+                "line": 66,
+                "character": 23
+              }
+            },
+            "detail": ""
+          },
+          {
+            "name": "guardar(T)",
+            "kind": 5,
+            "range": {
+              "start": {
+                "line": 68,
+                "character": 8
+              },
+              "end": {
+                "line": 70,
+                "character": 9
+              }
+            },
+            "selectionRange": {
+              "start": {
+                "line": 68,
+                "character": 20
+              },
+              "end": {
+                "line": 68,
+                "character": 27
+              }
+            },
+            "detail": " : void"
+          },
+          {
+            "name": "obtener()",
+            "kind": 5,
+            "range": {
+              "start": {
+                "line": 72,
+                "character": 8
+              },
+              "end": {
+                "line": 74,
+                "character": 9
+              }
+            },
+            "selectionRange": {
+              "start": {
+                "line": 72,
+                "character": 17
+              },
+              "end": {
+                "line": 72,
+                "character": 24
+              }
+            },
+            "detail": " : T"
+          }
+        ]
+      },
+      {
+        "name": "Interna",
+        "kind": 4,
+        "range": {
+          "start": {
+            "line": 77,
+            "character": 4
+          },
+          "end": {
+            "line": 96,
+            "character": 5
+          }
+        },
+        "selectionRange": {
+          "start": {
+            "line": 78,
+            "character": 24
+          },
+          "end": {
+            "line": 78,
+            "character": 31
+          }
+        },
+        "detail": "",
+        "children": [
+          {
+            "name": "id",
+            "kind": 7,
+            "range": {
+              "start": {
+                "line": 80,
+                "character": 8
+              },
+              "end": {
+                "line": 80,
+                "character": 30
+              }
+            },
+            "selectionRange": {
+              "start": {
+                "line": 80,
+                "character": 27
+              },
+              "end": {
+                "line": 80,
+                "character": 29
+              }
+            },
+            "detail": ""
+          },
+          {
+            "name": "Interna(long)",
+            "kind": 8,
+            "range": {
+              "start": {
+                "line": 82,
+                "character": 8
+              },
+              "end": {
+                "line": 84,
+                "character": 9
+              }
+            },
+            "selectionRange": {
+              "start": {
+                "line": 82,
+                "character": 15
+              },
+              "end": {
+                "line": 82,
+                "character": 22
+              }
+            },
+            "detail": ""
+          },
+          {
+            "name": "getId()",
+            "kind": 5,
+            "range": {
+              "start": {
+                "line": 86,
+                "character": 8
+              },
+              "end": {
+                "line": 88,
+                "character": 9
+              }
+            },
+            "selectionRange": {
+              "start": {
+                "line": 86,
+                "character": 20
+              },
+              "end": {
+                "line": 86,
+                "character": 25
+              }
+            },
+            "detail": " : long"
+          },
+          {
+            "name": "MasInterna",
+            "kind": 4,
+            "range": {
+              "start": {
+                "line": 90,
+                "character": 8
+              },
+              "end": {
+                "line": 95,
+                "character": 9
+              }
+            },
+            "selectionRange": {
+              "start": {
+                "line": 91,
+                "character": 21
+              },
+              "end": {
+                "line": 91,
+                "character": 31
+              }
+            },
+            "detail": "",
+            "children": [
+              {
+                "name": "describir(Object)",
+                "kind": 5,
+                "range": {
+                  "start": {
+                    "line": 92,
+                    "character": 12
+                  },
+                  "end": {
+                    "line": 94,
+                    "character": 13
+                  }
+                },
+                "selectionRange": {
+                  "start": {
+                    "line": 92,
+                    "character": 26
+                  },
+                  "end": {
+                    "line": 92,
+                    "character": 35
+                  }
+                },
+                "detail": " : String"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

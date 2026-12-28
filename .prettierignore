@@ -1,0 +1,7 @@
+node_modules/
+.example/
+docs/src/
+images/
+package-lock.json
+test/fixtures/
+CHANGELOG.md
