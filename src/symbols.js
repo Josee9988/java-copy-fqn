@@ -5,78 +5,47 @@
  *
  * @typedef {{ line: number, character: number }} Position
  * @typedef {{ start: Position, end: Position }} Range
- * @typedef {{ name: string, kind: number, range: Range, children?: DocSymbol[] }} DocSymbol
+ * @typedef {object} DocSymbol Subconjunto de `vscode.DocumentSymbol`.
+ * @property {string} name
+ * @property {number} kind
+ * @property {Range} range Toda la declaración, incluidos su Javadoc y su cuerpo.
+ * @property {Range} selectionRange Solo el identificador.
+ * @property {DocSymbol[]} [children]
  */
 
 /** Valores de `vscode.SymbolKind` que nos interesan (se copian para no depender de la API). */
-const SymbolKind = {
-  Class: 4,
-  Method: 5,
-  Property: 6,
-  Field: 7,
-  Constructor: 8,
-  Enum: 9,
-  Interface: 10,
-  Constant: 13,
-  EnumMember: 21,
-  Struct: 22,
-};
+const SymbolKind = { Package: 3, Class: 4, Enum: 9, Interface: 10, Struct: 22 };
 
 const TYPE_KINDS = new Set([
   SymbolKind.Class,
-  SymbolKind.Interface,
   SymbolKind.Enum,
+  SymbolKind.Interface,
   SymbolKind.Struct,
 ]);
 
-const MEMBER_KINDS = new Set([
-  SymbolKind.Method,
-  SymbolKind.Constructor,
-  SymbolKind.Field,
-  SymbolKind.Property,
-  SymbolKind.Constant,
-  SymbolKind.EnumMember,
-]);
-
-/** ¿`position` cae dentro de `range` (extremos incluidos)? */
-function rangeContains(range, position) {
-  const { start, end } = range;
-  const afterStart =
-    position.line > start.line ||
-    (position.line === start.line && position.character >= start.character);
-  const beforeEnd =
-    position.line < end.line || (position.line === end.line && position.character <= end.character);
-  return afterStart && beforeEnd;
+/**
+ * ¿Está `a` antes que `b`, o en el mismo sitio?
+ * @param {Position} a
+ * @param {Position} b
+ */
+function isAtOrBefore(a, b) {
+  return a.line < b.line || (a.line === b.line && a.character <= b.character);
 }
 
 /**
- * Devuelve símbolos jerárquicos. Si el servidor responde con la lista plana antigua
- * (`SymbolInformation[]`), reconstruye el árbol por contención de rangos.
- *
- * @param {any[]} symbols
- * @returns {DocSymbol[]}
+ * Símbolo de `symbols` que contiene `position`. En `int a, b;` ambos atributos ocupan el mismo
+ * rango, así que gana el último cuyo identificador empieza antes del cursor.
+ * @param {DocSymbol[]} symbols
+ * @param {Position} position
  */
-function toTree(symbols) {
-  if (symbols.length === 0 || 'range' in symbols[0]) return symbols;
-
-  const nodes = symbols
-    .map((s) => ({ name: s.name, kind: s.kind, range: s.location.range, children: [] }))
-    .sort(
-      (a, b) =>
-        a.range.start.line - b.range.start.line ||
-        a.range.start.character - b.range.start.character,
-    );
-
-  const roots = [];
-  const ancestors = [];
-  for (const node of nodes) {
-    while (ancestors.length && !rangeContains(ancestors.at(-1).range, node.range.start)) {
-      ancestors.pop();
-    }
-    (ancestors.length ? ancestors.at(-1).children : roots).push(node);
-    ancestors.push(node);
-  }
-  return roots;
+function symbolAt(symbols, position) {
+  const hits = symbols.filter(
+    ({ kind, range }) =>
+      kind !== SymbolKind.Package &&
+      isAtOrBefore(range.start, position) &&
+      isAtOrBefore(position, range.end),
+  );
+  return hits.findLast((hit) => isAtOrBefore(hit.selectionRange.start, position)) ?? hits[0];
 }
 
 /**
@@ -85,23 +54,16 @@ function toTree(symbols) {
  *
  * @param {DocSymbol[]} symbols
  * @param {Position} position
- * @returns {{ types: DocSymbol[], member: DocSymbol | null }}
+ * @returns {{ types: DocSymbol[], member?: DocSymbol }}
  */
 function findEnclosingSymbols(symbols, position) {
   const types = [];
-  let level = symbols;
-
-  for (;;) {
-    const hit = level.find(
-      (s) =>
-        rangeContains(s.range, position) && (TYPE_KINDS.has(s.kind) || MEMBER_KINDS.has(s.kind)),
-    );
-    if (!hit) return { types, member: null };
-    if (!TYPE_KINDS.has(hit.kind)) return { types, member: hit };
-
+  let hit = symbolAt(symbols, position);
+  while (hit && TYPE_KINDS.has(hit.kind)) {
     types.push(hit);
-    level = hit.children ?? [];
+    hit = symbolAt(hit.children ?? [], position);
   }
+  return { types, member: hit };
 }
 
-module.exports = { SymbolKind, rangeContains, toTree, findEnclosingSymbols };
+module.exports = { SymbolKind, findEnclosingSymbols };

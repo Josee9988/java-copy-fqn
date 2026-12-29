@@ -12,6 +12,7 @@ public class MiClase {
 
     private String miAtributo;
     private int contador;
+    private int ancho, alto;
 
     public MiClase() {
         this("sin nombre");
@@ -42,6 +43,12 @@ public class MiClase {
     // Genéricos: debe copiarse con borrado -> procesar(List, Map)
     public <T> T procesar(List<T> elementos, Map<String, List<T>> indice) {
         return elementos.isEmpty() ? null : elementos.get(0);
+    }
+
+    // Límites encadenados: M es un N, que es un Number -> encadenar(Number, Number)
+    public <N extends Number, M extends N> void encadenar(N base, M derivado) {
+        ancho = base.intValue();
+        alto = derivado.intValue();
     }
 
     // Varargs y arrays

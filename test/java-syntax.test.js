@@ -2,13 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {
-  parsePackage,
-  eraseGenerics,
-  simpleName,
-  parseTypeVars,
-  parseParams,
-} = require('../src/java-syntax');
+const { parsePackage, simpleName, parseTypeVars, parseParams } = require('../src/java-syntax');
 
 test('parsePackage lee el paquete e ignora comentarios', () => {
   assert.equal(parsePackage('package com.ejemplo.jose;\n\npublic class A {}'), 'com.ejemplo.jose');
@@ -18,13 +12,17 @@ test('parsePackage lee el paquete e ignora comentarios', () => {
   );
 });
 
-test('parsePackage devuelve cadena vacía en el paquete por defecto', () => {
-  assert.equal(parsePackage('public class A {}'), '');
+test('parsePackage admite anotaciones (package-info.java) y letras no ASCII', () => {
+  assert.equal(parsePackage('@Deprecated\n@Generated("x")\npackage a.b;'), 'a.b');
+  assert.equal(parsePackage('package com.españa;'), 'com.españa');
 });
 
-test('eraseGenerics soporta anidamiento', () => {
-  assert.equal(eraseGenerics('Map<String, List<X>>'), 'Map');
-  assert.equal(eraseGenerics('int[]'), 'int[]');
+test('parsePackage no confunde el contenido de una cadena con la declaración', () => {
+  assert.equal(parsePackage('class A { String s = "; package falso;"; }'), '');
+});
+
+test('parsePackage devuelve cadena vacía en el paquete por defecto', () => {
+  assert.equal(parsePackage('public class A {}'), '');
 });
 
 test('simpleName deja solo el identificador', () => {
@@ -40,6 +38,12 @@ test('parseTypeVars devuelve el borrado de cada variable', () => {
   });
   assert.deepEqual(parseTypeVars('<A extends B & C>'), { A: 'B' });
   assert.deepEqual(parseTypeVars('Plana'), {});
+  assert.deepEqual(parseTypeVars('Año<Ñ>'), { Ñ: 'Object' });
+});
+
+test('parseTypeVars resuelve límites que son otra variable', () => {
+  assert.deepEqual(parseTypeVars('<A extends Number, B extends A>'), { A: 'Number', B: 'Number' });
+  assert.deepEqual(parseTypeVars('<U extends T>', { T: 'Number' }), { T: 'Number', U: 'Number' });
 });
 
 test('parseParams quita genéricos y respeta arrays y varargs', () => {
@@ -47,6 +51,7 @@ test('parseParams quita genéricos y respeta arrays y varargs', () => {
   assert.deepEqual(parseParams('foo(String, int)'), ['String', 'int']);
   assert.deepEqual(parseParams('foo(Map<String, List<X>>, int[])'), ['Map', 'int[]']);
   assert.deepEqual(parseParams('foo(String...)'), ['String...']);
+  assert.deepEqual(parseParams('foo(A<X>.B<Y>)'), ['A.B']);
 });
 
 test('parseParams devuelve null si no es un método', () => {

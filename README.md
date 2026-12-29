@@ -1,65 +1,81 @@
-<p align="center"><img src="images/icon.png" width="110" alt="Java Copy FQN"></p>
+<p align="center"><img src="images/icon.png" width="110" alt="Icono de Java Copy FQN"></p>
 
 <h1 align="center">Java Copy FQN</h1>
 
 <p align="center">El <b>Copy Qualified Name</b> de Eclipse, para VS Code.<br>
-Cursor sobre una clase, método o atributo → un atajo → el nombre completo en tu portapapeles.</p>
+Cursor sobre una clase, método o atributo → un atajo → su nombre completo en el portapapeles.</p>
 
-![Uso: clic derecho sobre un método y Copy FQN](images/usage-menu.png)
+![Con el cursor en miMetodo, la barra de estado muestra: Copiado: com.ejemplo.jose.MiClase#miMetodo(String, int)](images/usage-copied.png)
 
 ## Uso
 
-1. Pon el cursor sobre una clase, un método o un atributo de un `.java`.
-2. Pulsa **`Ctrl+Alt+C`** (`Cmd+Alt+C` en Mac), o clic derecho → **Copy FQN**.
-3. Pega donde quieras.
+Pon el cursor sobre un elemento de un `.java`, en su declaración o donde se use, y:
 
-| Acción                          | Atajo              | Resultado                                                |
+| Comando                         | Atajo              | Copia                                                    |
 | ------------------------------- | ------------------ | -------------------------------------------------------- |
 | **Copy FQN**                    | `Ctrl+Alt+C`       | `com.ejemplo.jose.MiClase#miMetodo(String, int)`         |
 | **Copy FQN as Javadoc {@link}** | `Ctrl+Alt+Shift+C` | `{@link com.ejemplo.jose.MiClase#miMetodo(String, int)}` |
 
-También están en la paleta de comandos (`Ctrl+Shift+P` → _Copy FQN_) y en el menú contextual del explorador sobre un `.java` (copia la clase del fichero).
+En Mac, `Cmd` en lugar de `Ctrl`. Con el ratón, los dos están en el clic derecho:
 
-![Qué se copia según el cursor](images/usage-results.png)
+![Menú contextual del editor con Copy FQN y Copy FQN as Javadoc {@link}](images/usage-menu.png)
+
+También en la paleta de comandos y en el clic derecho sobre un `.java` del explorador, que copia su clase.
+
+### Qué se copia
+
+| Cursor en…                                    | Resultado                                        |
+| --------------------------------------------- | ------------------------------------------------ |
+| Una clase, interfaz, enum, record o anotación | `com.ejemplo.jose.MiClase`                       |
+| Una clase anidada                             | `com.ejemplo.jose.MiClase.Interna`               |
+| Un atributo o constante                       | `com.ejemplo.jose.MiClase#miAtributo`            |
+| Un método                                     | `com.ejemplo.jose.MiClase#miMetodo(String, int)` |
+| Un constructor                                | `com.ejemplo.jose.MiClase#MiClase(String)`       |
+| Una llamada, como `lista.add(x)`              | `java.util.List#add(Object)`                     |
+| Cualquier otro punto dentro de un método      | Ese método                                       |
+
+Los genéricos se borran (`List<String>` → `List`, `T extends Number` → `Number`), como espera Javadoc.
+
+> **¿Y el _Copy Fully Qualified Name_ de Red Hat?** Copia `com.ejemplo.jose.MiClase.miMetodo`: sin `#` ni parámetros, así que no sirve para un `{@link}` ni distingue sobrecargas.
 
 ## Instalación
 
-Necesitas Node y [Language Support for Java™ by Red Hat](https://marketplace.visualstudio.com/items?itemName=redhat.java), que es quien le dice a la extensión qué hay bajo el cursor. Sin él solo se copia la clase del fichero.
+Necesitas [Language Support for Java™ by Red Hat](https://marketplace.visualstudio.com/items?itemName=redhat.java), que es quien sabe qué hay bajo el cursor. Sin él solo se copia la clase del fichero.
+
+Genera el paquete (requiere Node 22 o superior) e instálalo:
 
 ```bash
 npm install
-npm run package   # pasa formato, lint, tipos y tests antes de empaquetar
-code --install-extension java-copy-fqn-0.2.0.vsix
+npm run package
+code --install-extension java-copy-fqn.vsix
 ```
 
-![Instalación desde terminal](images/install.png)
+O, en lugar del último comando, desde la vista **Extensions** → `…` → **Install from VSIX…**:
 
-> Alternativa sin terminal: vista **Extensions** → menú `…` → **Install from VSIX…**
+<img src="images/install.png" width="640" alt="Menú de la vista Extensions con la opción Install from VSIX…">
 
 ## Ajustes
 
-| Ajuste                                | Por defecto |                                                                                                                          |
-| ------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `javaCopyFqn.includeMethodParameters` | `true`      | Añade `(String, int)` a métodos y constructores. Los genéricos se borran (`List<String>` → `List`), como espera Javadoc. |
-| `javaCopyFqn.javadocTag`              | `link`      | `link` o `linkplain`.                                                                                                    |
+| Ajuste                                | Por defecto | Descripción                                           |
+| ------------------------------------- | ----------- | ----------------------------------------------------- |
+| `javaCopyFqn.includeMethodParameters` | `true`      | Añade `(String, int)` a métodos y constructores.      |
+| `javaCopyFqn.javadocTag`              | `link`      | Etiqueta de Javadoc que se usa: `link` o `linkplain`. |
 
-¿Otro atajo? Cámbialo en _Keyboard Shortcuts_ buscando `javaCopyFqn`.
+Los atajos se cambian en _Keyboard Shortcuts_, buscando `javaCopyFqn`.
 
 ## Desarrollo
 
-```bash
-npm install
-npm run check    # formato + lint + tipos + tests
-npm test         # solo los tests
-```
-
-Pulsa `F5` para abrir una ventana de VS Code con la extensión cargada (`Run Extension on .example` abre además el proyecto de prueba, si lo tienes).
+`npm run check` pasa formato, lint, tipos y tests. `F5` abre un VS Code con la extensión cargada.
 
 ```
 src/
-  extension.js    # comandos de VS Code: lee el cursor y escribe en el portapapeles
-  symbols.js      # localiza el símbolo bajo el cursor en el árbol del servidor de Java
+  extension.js    # comandos: pregunta al servidor de Java y escribe en el portapapeles
+  symbols.js      # localiza el símbolo que rodea a una posición
   reference.js    # construye `paquete.Clase#miembro(Tipos)` y el `{@link}`
   java-syntax.js  # utilidades de texto: paquete, genéricos, variables de tipo
-test/             # unitarios + "dorado" con la respuesta real de redhat.java
+test/             # unitarios y casos sobre la respuesta real del servidor de Java
 ```
+
+## Licencia
+
+[MIT](LICENSE)

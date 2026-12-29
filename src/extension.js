@@ -3,45 +3,77 @@
 const path = require('node:path');
 const vscode = require('vscode');
 const { parsePackage } = require('./java-syntax');
-const { toTree, findEnclosingSymbols } = require('./symbols');
+const { findEnclosingSymbols } = require('./symbols');
 const { buildReference, asJavadocLink } = require('./reference');
+
+/** @typedef {{ uri: vscode.Uri, position: vscode.Position }} Place */
 
 const settings = () => vscode.workspace.getConfiguration('javaCopyFqn');
 
-/** Nombre completo de la clase de un fichero `.java` (la que da nombre al fichero). */
-async function referenceFromFile(uri) {
-  const bytes = await vscode.workspace.fs.readFile(uri);
-  const pkg = parsePackage(Buffer.from(bytes).toString('utf8'));
-  const className = path.basename(uri.fsPath, '.java');
-  return pkg ? `${pkg}.${className}` : className;
+/**
+ * Nombre completo de la clase que da nombre al fichero (o del paquete, en `package-info.java`).
+ * @param {vscode.TextDocument} document
+ */
+function fileReference(document) {
+  const pkg = parsePackage(document.getText());
+  const name = path.posix.parse(document.uri.path).name;
+  if (name === 'package-info') return pkg;
+  return buildReference({ pkg, types: [name] });
 }
 
 /**
- * Nombre completo del símbolo bajo el cursor, según el servidor de Java.
- * @returns {Promise<{ reference: string, degraded: boolean }>} `degraded` indica que el servidor
- *   no devolvió símbolos (aún está cargando) y solo se pudo resolver la clase del fichero.
+ * Dónde se declara lo que hay en `place`; `undefined` si no hay nada que resolver ahí.
+ * @param {Place} place
+ * @returns {Promise<Place | undefined>}
  */
-async function referenceAtCursor(editor) {
-  const { document, selection } = editor;
-  /** @type {any[] | undefined} */
-  const rawSymbols = await vscode.commands.executeCommand(
-    'vscode.executeDocumentSymbolProvider',
-    document.uri,
+async function findDeclaration({ uri, position }) {
+  /** @type {(vscode.Location | vscode.LocationLink)[] | undefined} */
+  const definitions = await vscode.commands.executeCommand(
+    'vscode.executeDefinitionProvider',
+    uri,
+    position,
   );
-  const { types, member } = findEnclosingSymbols(toTree(rawSymbols ?? []), selection.active);
+  const target = definitions?.[0];
+  if (!target) return undefined;
+  if ('uri' in target) return { uri: target.uri, position: target.range.start };
 
-  if (types.length === 0) {
-    return { reference: await referenceFromFile(document.uri), degraded: true };
-  }
-  const reference = buildReference({
-    pkg: parsePackage(document.getText()),
-    types: types.map((type) => type.name),
-    member,
-    includeParams: settings().get('includeMethodParameters', true),
-  });
-  return { reference, degraded: false };
+  const range = target.targetSelectionRange ?? target.targetRange;
+  return { uri: target.targetUri, position: range.start };
 }
 
+/**
+ * Nombre completo del símbolo que rodea a `place`; `undefined` si el servidor de Java no da
+ * símbolos (sigue cargando o no está instalado).
+ * @param {Place} place
+ */
+async function referenceAt({ uri, position }) {
+  /** @type {vscode.DocumentSymbol[] | undefined} */
+  const symbols = await vscode.commands.executeCommand('vscode.executeDocumentSymbolProvider', uri);
+  if (!symbols?.length) return undefined;
+
+  const document = await vscode.workspace.openTextDocument(uri);
+  const { types, member } = findEnclosingSymbols(symbols, position);
+  if (types.length === 0) return fileReference(document);
+
+  return buildReference({
+    pkg: parsePackage(document.getText()),
+    types: types.map((type) => type.name),
+    member: member?.name,
+    includeParams: settings().get('includeMethodParameters', true),
+  });
+}
+
+/**
+ * Nombre completo de lo que señala el cursor: en un uso (una llamada, un tipo…), el elemento
+ * al que apunta; si no señala nada, el que lo rodea.
+ * @param {Place} cursor
+ */
+async function referenceAtCursor(cursor) {
+  const declaration = await findDeclaration(cursor);
+  return (declaration && (await referenceAt(declaration))) ?? referenceAt(cursor);
+}
+
+/** @param {string} text */
 async function copyToClipboard(text) {
   await vscode.env.clipboard.writeText(text);
   vscode.window.setStatusBarMessage(`$(copy) Copiado: ${text}`, 4000);
@@ -49,35 +81,46 @@ async function copyToClipboard(text) {
 
 /** @param {vscode.ExtensionContext} context */
 function activate(context) {
-  const asLink = (reference) => asJavadocLink(reference, settings().get('javadocTag', 'link'));
-  const asIs = (reference) => reference;
+  /** @typedef {(reference: string) => string} Format */
 
+  /** @type {Format} */
+  const asIs = (reference) => reference;
+  /** @type {Format} */
+  const asLink = (reference) => asJavadocLink(reference, settings().get('javadocTag', 'link'));
+
+  /** @param {Format} format */
   const copyAtCursor = (format) => async () => {
     const editor = vscode.window.activeTextEditor;
     if (editor?.document.languageId !== 'java') return;
 
-    const { reference, degraded } = await referenceAtCursor(editor);
-    await copyToClipboard(format(reference));
-    if (degraded) {
+    const { document } = editor;
+    const cursor = { uri: document.uri, position: editor.selection.active };
+    const reference = await vscode.window.withProgress(
+      { location: vscode.ProgressLocation.Window, title: 'Resolviendo FQN…' },
+      () => referenceAtCursor(cursor),
+    );
+
+    await copyToClipboard(format(reference ?? fileReference(document)));
+    if (reference === undefined) {
       vscode.window.showWarningMessage(
-        'No se pudo leer la estructura del fichero (¿está cargado "Language Support for Java"?). Se copió solo la clase.',
+        'El servidor de Java no responde (¿está cargado "Language Support for Java"?). Se copió solo la clase del fichero.',
       );
     }
   };
 
-  const copyFileClass = (format) => async (uri) => {
-    if (uri) await copyToClipboard(format(await referenceFromFile(uri)));
+  /** @param {Format} format */
+  const copyFile = (format) => async (/** @type {vscode.Uri | undefined} */ uri) => {
+    if (!uri) return; // sin fichero elegido en el explorador, p. ej. desde un atajo propio
+    const document = await vscode.workspace.openTextDocument(uri);
+    await copyToClipboard(format(fileReference(document)));
   };
 
-  const commands = {
-    'javaCopyFqn.copy': copyAtCursor(asIs),
-    'javaCopyFqn.copyLink': copyAtCursor(asLink),
-    'javaCopyFqn.copyFile': copyFileClass(asIs),
-    'javaCopyFqn.copyFileLink': copyFileClass(asLink),
-  };
-  for (const [id, handler] of Object.entries(commands)) {
-    context.subscriptions.push(vscode.commands.registerCommand(id, handler));
-  }
+  context.subscriptions.push(
+    vscode.commands.registerCommand('javaCopyFqn.copy', copyAtCursor(asIs)),
+    vscode.commands.registerCommand('javaCopyFqn.copyLink', copyAtCursor(asLink)),
+    vscode.commands.registerCommand('javaCopyFqn.copyFile', copyFile(asIs)),
+    vscode.commands.registerCommand('javaCopyFqn.copyFileLink', copyFile(asLink)),
+  );
 }
 
 module.exports = { activate };

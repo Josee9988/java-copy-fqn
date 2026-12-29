@@ -12,34 +12,48 @@ const { loadMiClase, positionOf } = require('./helpers');
 const { source, symbols } = loadMiClase();
 const METHOD = 'public int miMetodo(String nombre, int veces)';
 const METHOD_REF = 'com.ejemplo.jose.MiClase#miMetodo(String, int)';
-const javaUri = { fsPath: '/proyecto/src/com/ejemplo/jose/MiClase.java' };
+const uriOf = (file) => ({ path: `/proyecto/src/com/ejemplo/jose/${file}` });
+const javaUri = uriOf('MiClase.java');
 
 /** Crea una instancia de la extensión conectada a un `vscode` simulado. */
 function setup({
+  uri = javaUri,
+  text = source,
   cursorOn = METHOD,
   languageId = 'java',
   documentSymbols = symbols,
+  definitions = [],
   config = {},
 } = {}) {
   const state = { clipboard: '', status: '', warnings: [], handlers: {} };
+  const documents = new Map([
+    [javaUri, { languageId: 'java', uri: javaUri, getText: () => source }],
+    [uri, { languageId, uri, getText: () => text }],
+  ]);
+  const providers = {
+    'vscode.executeDefinitionProvider': () => definitions,
+    'vscode.executeDocumentSymbolProvider': (target) => (target === javaUri ? documentSymbols : []),
+  };
 
   const vscode = {
     commands: {
       registerCommand: (id, handler) => ((state.handlers[id] = handler), { dispose() {} }),
-      executeCommand: async () => documentSymbols,
+      executeCommand: async (id, ...args) => providers[id](...args),
     },
-    env: { clipboard: { writeText: async (text) => (state.clipboard = text) } },
+    env: { clipboard: { writeText: async (value) => (state.clipboard = value) } },
+    ProgressLocation: { Window: 10 },
     window: {
+      withProgress: (_options, task) => task(),
       activeTextEditor: {
-        document: { languageId, uri: javaUri, getText: () => source },
-        selection: { active: positionOf(source, cursorOn) },
+        document: documents.get(uri),
+        selection: { active: positionOf(text, cursorOn) },
       },
-      setStatusBarMessage: (text) => (state.status = text),
-      showWarningMessage: (text) => state.warnings.push(text),
+      setStatusBarMessage: (message) => (state.status = message),
+      showWarningMessage: (message) => state.warnings.push(message),
     },
     workspace: {
       getConfiguration: () => ({ get: (key, fallback) => config[key] ?? fallback }),
-      fs: { readFile: async () => Buffer.from(source) },
+      openTextDocument: async (target) => documents.get(target),
     },
   };
 
@@ -70,6 +84,30 @@ test('copy: copia el nombre del símbolo bajo el cursor y lo anuncia', async () 
   await state.handlers['javaCopyFqn.copy']();
   assert.equal(state.clipboard, METHOD_REF);
   assert.match(state.status, /Copiado/);
+  assert.deepEqual(state.warnings, []);
+});
+
+test('copy: sobre un uso, copia el elemento declarado en otro fichero', async () => {
+  const start = positionOf(source, 'miMetodo(String nombre, int veces)');
+  const usage = {
+    uri: uriOf('OtraClase.java'),
+    text: 'package com.ejemplo.jose;\nclass OtraClase { int x = new MiClase().miMetodo("a", 1); }',
+    cursorOn: 'miMetodo',
+  };
+  const location = { uri: javaUri, range: { start } };
+  const link = { targetUri: javaUri, targetRange: { start }, targetSelectionRange: { start } };
+
+  for (const definition of [location, link]) {
+    const state = setup({ ...usage, definitions: [definition] });
+    await state.handlers['javaCopyFqn.copy']();
+    assert.equal(state.clipboard, METHOD_REF);
+  }
+});
+
+test('copy: en la línea del paquete copia la clase del fichero, sin avisos', async () => {
+  const state = setup({ cursorOn: 'package com' });
+  await state.handlers['javaCopyFqn.copy']();
+  assert.equal(state.clipboard, 'com.ejemplo.jose.MiClase');
   assert.deepEqual(state.warnings, []);
 });
 
@@ -110,4 +148,11 @@ test('menú del explorador: copia la clase del fichero', async () => {
   assert.equal(state.clipboard, 'com.ejemplo.jose.MiClase');
   await state.handlers['javaCopyFqn.copyFileLink'](javaUri);
   assert.equal(state.clipboard, '{@link com.ejemplo.jose.MiClase}');
+});
+
+test('menú del explorador: en package-info.java copia el paquete', async () => {
+  const uri = uriOf('package-info.java');
+  const state = setup({ uri, text: 'package com.ejemplo.jose;', cursorOn: 'package' });
+  await state.handlers['javaCopyFqn.copyFile'](uri);
+  assert.equal(state.clipboard, 'com.ejemplo.jose');
 });

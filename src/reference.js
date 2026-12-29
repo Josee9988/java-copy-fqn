@@ -1,6 +1,5 @@
 'use strict';
 
-const { SymbolKind } = require('./symbols');
 const { simpleName, parseTypeVars, parseParams } = require('./java-syntax');
 
 /**
@@ -11,24 +10,29 @@ const { simpleName, parseTypeVars, parseParams } = require('./java-syntax');
  * @param {string} input.pkg Paquete (`''` si es el por defecto).
  * @param {string[]} input.types Nombres de los tipos contenedores, de fuera adentro,
  *   tal como los da el servidor (p. ej. `['Outer', 'Caja<T extends Number>']`).
- * @param {{ name: string, kind: number } | null} input.member Miembro, si el cursor está en uno.
- * @param {boolean} input.includeParams Añadir los tipos de los parámetros a métodos y constructores.
+ * @param {string} [input.member] Nombre del miembro según el servidor, p. ej. `guardar(T)`.
+ * @param {boolean} [input.includeParams] Añadir los tipos de los parámetros a los métodos.
  */
-function buildReference({ pkg, types, member, includeParams }) {
+function buildReference({ pkg, types, member, includeParams = true }) {
   const typePath = types.map(simpleName).join('.');
   const typeRef = pkg ? `${pkg}.${typePath}` : typePath;
   if (!member) return typeRef;
 
-  const reference = `${typeRef}#${simpleName(member.name)}`;
-  const isCallable = member.kind === SymbolKind.Method || member.kind === SymbolKind.Constructor;
-  if (!isCallable || !includeParams) return reference;
+  const reference = `${typeRef}#${simpleName(member)}`;
+  if (!includeParams) return reference;
 
-  const outerVars = Object.assign({}, ...types.map(parseTypeVars));
-  const params = parseParams(member.name, outerVars) ?? [];
-  return `${reference}(${params.join(', ')})`;
+  /** @type {Record<string, string>} */
+  const noVars = {};
+  const typeVars = types.reduce((vars, type) => parseTypeVars(type, vars), noVars);
+  const params = parseParams(member, typeVars);
+  return params ? `${reference}(${params.join(', ')})` : reference;
 }
 
-/** `com.x.A#b()` → `{@link com.x.A#b()}` (o `{@linkplain …}`). */
+/**
+ * `com.x.A#b()` → `{@link com.x.A#b()}` (o `{@linkplain …}`).
+ * @param {string} reference
+ * @param {string} [tag]
+ */
 function asJavadocLink(reference, tag = 'link') {
   return `{@${tag} ${reference}}`;
 }

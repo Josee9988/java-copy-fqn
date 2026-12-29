@@ -17,7 +17,7 @@ const pkg = parsePackage(source);
 
 const referenceAt = (needle) => {
   const { types, member } = findEnclosingSymbols(symbols, positionOf(source, needle));
-  return buildReference({ pkg, types: types.map((t) => t.name), member, includeParams: true });
+  return buildReference({ pkg, types: types.map((t) => t.name), member: member?.name });
 };
 
 const P = 'com.ejemplo.jose.MiClase';
@@ -26,6 +26,8 @@ const cases = [
   ['public class MiClase', P],
   ['MAXIMO = 10', `${P}#MAXIMO`],
   ['private String miAtributo', `${P}#miAtributo`],
+  ['ancho, alto', `${P}#ancho`],
+  ['alto;', `${P}#alto`],
   ['public MiClase() {', `${P}#MiClase()`],
   ['public MiClase(String miAtributo) {', `${P}#MiClase(String)`],
   ['public MiClase(String miAtributo, int contador)', `${P}#MiClase(String, int)`],
@@ -33,6 +35,7 @@ const cases = [
   ['public int miMetodo(String nombre) {', `${P}#miMetodo(String)`],
   ['public void sinParametros()', `${P}#sinParametros()`],
   ['public <T> T procesar(', `${P}#procesar(List, Map)`],
+  ['public <N extends Number', `${P}#encadenar(Number, Number)`],
   ['public String unir(', `${P}#unir(String, String...)`],
   ['public int[] duplicar(', `${P}#duplicar(int[])`],
   ['public static class Caja<T extends Number>', `${P}.Caja`],

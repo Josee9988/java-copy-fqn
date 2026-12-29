@@ -1,10 +1,12 @@
 {
   "name": "java-copy-fqn",
   "displayName": "Java Copy FQN",
-  "description": "Copia el nombre completo (paquete.Clase#miembro) de la clase, método o atributo bajo el cursor, o como {@link} de Javadoc. Como \"Copy Qualified Name\" de Eclipse.",
-  "version": "0.2.0",
-  "publisher": "jose",
+  "description": "El \"Copy Qualified Name\" de Eclipse: copia paquete.Clase#miembro(Tipos) de lo que hay bajo el cursor, o su {@link} de Javadoc.",
+  "version": "0.3.0",
+  "publisher": "josee9988",
+  "author": "Jose Gracia Berenguer",
   "license": "MIT",
+  "icon": "images/icon.png",
   "engines": {
     "vscode": "^1.80.0"
   },
@@ -133,17 +135,16 @@
     "format:check": "prettier --check .",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
     "vscode:prepublish": "npm run check",
-    "package": "vsce package --allow-missing-repository --skip-license --no-rewrite-relative-links"
+    "package": "vsce package --allow-missing-repository --no-rewrite-relative-links --out java-copy-fqn.vsix"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.11",
-    "@types/vscode": "^1.80.0",
+    "@types/vscode": "~1.80.0",
     "@vscode/vsce": "^4.1.1",
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
     "prettier": "^3.10.2",
     "typescript": "^7.0.2"
-  },
-  "icon": "images/icon.png"
+  }
 }
