@@ -4,3 +4,7 @@ docs/
 images/
 package-lock.json
 test/fixtures/
+
+# Ficheros de comunidad, con el formato de Josee9988/project-template
+.github/*
+!.github/workflows/
