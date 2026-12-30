@@ -42,7 +42,15 @@ Los genéricos se borran (`List<String>` → `List`, `T extends Number` → `Num
 
 Necesitas [Language Support for Java™ by Red Hat](https://marketplace.visualstudio.com/items?itemName=redhat.java), que es quien sabe qué hay bajo el cursor. Sin él solo se copia la clase del fichero.
 
-Genera el paquete (requiere Node 22 o superior) e instálalo:
+Busca **Java Copy FQN** en la vista **Extensions**, o desde la terminal:
+
+```bash
+code --install-extension josee9988.java-copy-fqn
+```
+
+### Desde el código
+
+Requiere Node 22 o superior:
 
 ```bash
 npm install

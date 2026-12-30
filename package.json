@@ -6,6 +6,14 @@
   "publisher": "josee9988",
   "author": "Jose Gracia Berenguer",
   "license": "MIT",
+  "homepage": "https://github.com/Josee9988/java-copy-fqn#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Josee9988/java-copy-fqn.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Josee9988/java-copy-fqn/issues"
+  },
   "icon": "images/icon.png",
   "engines": {
     "vscode": "^1.80.0"
@@ -135,7 +143,7 @@
     "format:check": "prettier --check .",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
     "vscode:prepublish": "npm run check",
-    "package": "vsce package --allow-missing-repository --no-rewrite-relative-links --out java-copy-fqn.vsix"
+    "package": "vsce package --out java-copy-fqn.vsix"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
